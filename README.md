@@ -727,7 +727,7 @@ timeline
   <img src="https://img.shields.io/badge/Harry-@harryjohn07-2563eb?style=for-the-badge&logo=github&logoColor=white" alt="Harry (@harryjohn07)" />
 </a>
 
-**Eastern Visayas State University (EVSU)**  ·  **Information Technology**  ·  **Programming in C**  
+**Eastern Visayas State University (EVSU)**  ·  **Information Technology**  ·  **Data Structures and Alogorithm**  
 **Project:** EVSU Smart Campus Parking Management System (`Evsu_park_System`)
 
 <img src="https://img.shields.io/badge/Built%20with-C%20%E2%9D%A4-00599C?style=for-the-badge&logo=c&logoColor=white" alt="Built with C" />
