@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=venom&color=0:0f2027,50:203a43,100:2c5364&height=260&section=header&text=Smart%20Campus%20Parking&fontSize=58&fontColor=ffffff&animation=twinkling&fontAlignY=40&desc=Hackathon%20Project%20%E2%80%A2%20Programming%20in%20C&descAlignY=62&descSize=20" alt="Smart Campus Parking System banner" />
+<img src="https://capsule-render.vercel.app/api?type=venom&color=0:0f2027,50:203a43,100:2c5364&height=260&section=header&text=EVSU%20Smart%20Campus%20Parking&fontSize=52&fontColor=ffffff&animation=twinkling&fontAlignY=40&desc=Eastern%20Visayas%20State%20University%20%E2%80%A2%20Programming%20in%20C&descAlignY=62&descSize=20" alt="EVSU Smart Campus Parking Management System banner" />
 
 <a href="https://git.io/typing-svg">
   <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1200&color=00D4FF&center=true&vCenter=true&width=720&height=45&lines=Slot+Allocation+%F0%9F%85%BF%EF%B8%8F;CRUD+%26+Insertion+Sort+%F0%9F%93%8A;Slab+Based+Billing+%F0%9F%92%B0;12+Modular+Functions+in+Pure+C" alt="Typing animation" />
@@ -13,10 +13,10 @@
   <img src="https://img.shields.io/badge/Functions-12-f59e0b?style=for-the-badge" alt="12 Functions" />
 </p>
 <p>
-  <img src="https://img.shields.io/badge/Event-Hackathon-ef4444?style=flat-square" alt="Hackathon" />
+  <img src="https://img.shields.io/badge/University-EVSU-ef4444?style=flat-square" alt="EVSU" />
+  <img src="https://img.shields.io/badge/Program-Information%20Technology-8b5cf6?style=flat-square" alt="Information Technology" />
   <img src="https://img.shields.io/badge/Subject-Programming%20in%20C-0ea5e9?style=flat-square" alt="Subject" />
-  <img src="https://img.shields.io/badge/Batch-B39-8b5cf6?style=flat-square" alt="Batch B39" />
-  <img src="https://img.shields.io/badge/Team-Byte%20Force-2ea44f?style=flat-square" alt="Team Byte Force" />
+  <img src="https://img.shields.io/badge/Author-Harry-2ea44f?style=flat-square" alt="Author Harry" />
   <img src="https://img.shields.io/badge/Dependencies-None-brightgreen?style=flat-square" alt="No dependencies" />
   <img src="https://img.shields.io/badge/Warnings-0-success?style=flat-square" alt="Zero warnings" />
 </p>
@@ -25,7 +25,7 @@
   <img src="https://skillicons.dev/icons?i=c,linux,bash,git,github,vscode" alt="Tech icons" />
 </p>
 
-**[Overview](#-system-overview) · [Features](#-key-features) · [Architecture](#-architecture--design) · [Flows](#-operation-flows) · [Billing](#-billing-slabs--cost-graph) · [Walkthrough](#-code-walkthrough) · [Run It](#-build--execution) · [Roadmap](#-future-scope) · [Team](#-team-byte-force)**
+**[Overview](#-system-overview) · [Features](#-key-features) · [Architecture](#-architecture--design) · [Flows](#-operation-flows) · [Billing](#-billing-slabs--cost-graph) · [Walkthrough](#-code-walkthrough) · [Run It](#-build--execution) · [Roadmap](#-future-scope) · [Author](#-author)**
 
 </div>
 
@@ -136,7 +136,7 @@ Linearly scans for the first available bay or locates an active vehicle by regis
 
 ### 🅿️ Lot Visualisation
 
-Example state after one vehicle (`UK07AB1234`) has entered:
+Example state after one vehicle (`ABC 1234`) has entered:
 
 | 🚗 **01** | 🟩 **02** | 🟩 **03** | 🟩 **04** | 🟩 **05** |
 | :---: | :---: | :---: | :---: | :---: |
@@ -318,7 +318,7 @@ sequenceDiagram
         E-->>U: Parking lot is FULL
     else idx is valid
         E->>U: Ask registration number
-        U-->>E: UK07AB1234
+        U-->>E: ABC 1234
         E->>V: duplicate check
         alt already parked
             V-->>E: index found
@@ -347,7 +347,7 @@ sequenceDiagram
 
     U->>X: choice = 6
     X->>U: Ask registration number
-    U-->>X: UK07AB1234
+    U-->>X: ABC 1234
     X->>V: locate vehicle
     alt not found
         V-->>X: -1
@@ -480,12 +480,12 @@ xychart-beta
 
 | # | Action | Input | Expected Result |
 | :-: | :--- | :--- | :--- |
-| 1 | Entry | `UK07AB1234`, `3` | Assigned to Slot 1 |
-| 2 | Entry (duplicate) | `UK07AB1234` | `Error: ... already parked inside!` |
-| 3 | Entry (bad hours) | `UK07AB5678`, `30` | `Invalid duration!` and nothing saved |
+| 1 | Entry | `ABC 1234`, `3` | Assigned to Slot 1 |
+| 2 | Entry (duplicate) | `ABC 1234` | `Error: ... already parked inside!` |
+| 3 | Entry (bad hours) | `HAB 5678`, `30` | `Invalid duration!` and nothing saved |
 | 4 | Menu | `abc` | `Invalid input! Please enter a number (1-7).` |
-| 5 | Exit (unknown) | `XX00ZZ0000` | `Vehicle ... not found in parking lot.` |
-| 6 | Exit | `UK07AB1234`, `5` | Receipt with **Php. 140**, slot freed |
+| 5 | Exit (unknown) | `XYZ 0000` | `Vehicle ... not found in parking lot.` |
+| 6 | Exit | `ABC 1234`, `5` | Receipt with **Php. 140**, slot freed |
 | 7 | Entry (11th vehicle) | any | `Parking lot is FULL!` |
 
 ---
@@ -616,10 +616,9 @@ Calls `displayStatus()` immediately after sorting to show the updated table.
 ## 📁 Repository Structure
 
 ```text
-Smart-Campus-Parking-System/
-├── main.c                                    # Complete C source (struct, helpers, billing, menu loop)
-├── Smart Campus Parking System Project.pptx  # Hackathon slide deck
-└── README.md                                 # Project documentation
+Evsu_park_System/
+├── main.c       # Complete C source (struct, helpers, CRUD, insertion sort, billing, menu loop)
+└── README.md    # Project documentation
 ```
 
 ---
@@ -647,15 +646,15 @@ gcc -Wall -Wextra -std=c11 -o smart_parking main.c
 6. Vehicle Exit & Generate Bill
 7. Exit System
 Enter your choice: 1
-Enter vehicle registration number: UK07AB1234
+Enter vehicle registration number: ABC 1234
 Enter expected parking duration in hours (1-24): 3
-Success: Vehicle 'UK07AB1234' assigned to Slot 1.
+Success: Vehicle 'ABC 1234' assigned to Slot 1.
 
 === Smart Campus Parking System ===
 Enter your choice: 2
 
 --- Campus Parking Status ---
-Slot  1: OCCUPIED | Vehicle: UK07AB1234   | Planned: 3 hr(s)
+Slot  1: OCCUPIED | Vehicle: ABC 1234   | Planned: 3 hr(s)
 Slot  2: AVAILABLE
 Slot  3: AVAILABLE
   ...
@@ -664,14 +663,14 @@ Available Spaces: 9 / 10
 
 === Smart Campus Parking System ===
 Enter your choice: 6
-Enter vehicle registration number for exit: UK07AB1234
+Enter vehicle registration number for exit: ABC 1234
 Enter actual parked hours (1-48): 5
 
 ========================================
        CAMPUS PARKING BILL RECEIPT      
 ========================================
 Slot Number      : 1
-Vehicle Number   : UK07AB1234
+Vehicle Number   : ABC 1234
 Planned Hours    : 3 hr(s)
 Actual Hours     : 5 hr(s)
 Slab Rates       : 1st hr Php.10 | Next 3 hrs Php.50 | >4 hrs Php.80/hr
@@ -717,4 +716,25 @@ timeline
 - ✅ Modular C program: **12 functions, one `Slot` struct, 10 slots**
 - ✅ Automates **entry, live status, update, delete, insertion sort, and slab billing**
 - ✅ Robust input handling on **every** user entry
+
+---
+
+## 👤 Author
+
+<div align="center">
+
+<a href="https://github.com/harryjohn07">
+  <img src="https://img.shields.io/badge/Harry-@harryjohn07-2563eb?style=for-the-badge&logo=github&logoColor=white" alt="Harry (@harryjohn07)" />
+</a>
+
+**Eastern Visayas State University (EVSU)**  ·  **Information Technology**  ·  **Programming in C**  
+**Project:** EVSU Smart Campus Parking Management System (`Evsu_park_System`)
+
+<img src="https://img.shields.io/badge/Built%20with-C%20%E2%9D%A4-00599C?style=for-the-badge&logo=c&logoColor=white" alt="Built with C" />
+
+⭐ If you found this project useful, consider giving it a star!
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:2c5364,50:203a43,100:0f2027&height=120&section=footer" alt="footer" />
+
+</div>
 
