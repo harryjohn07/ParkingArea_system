@@ -3,14 +3,14 @@
 <img src="https://capsule-render.vercel.app/api?type=venom&color=0:0f2027,50:203a43,100:2c5364&height=260&section=header&text=EVSU%20Smart%20Campus%20Parking&fontSize=52&fontColor=ffffff&animation=twinkling&fontAlignY=40&desc=Eastern%20Visayas%20State%20University%20%E2%80%A2%20Programming%20in%20C&descAlignY=62&descSize=20" alt="EVSU Smart Campus Parking Management System banner" />
 
 <a href="https://git.io/typing-svg">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1200&color=00D4FF&center=true&vCenter=true&width=720&height=45&lines=Slot+Allocation+%F0%9F%85%BF%EF%B8%8F;CRUD+%26+Insertion+Sort+%F0%9F%93%8A;Slab+Based+Billing+%F0%9F%92%B0;12+Modular+Functions+in+Pure+C" alt="Typing animation" />
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1200&color=00D4FF&center=true&vCenter=true&width=720&height=45&lines=Slot+Allocation+%F0%9F%85%BF%EF%B8%8F;CRUD+%26+Insertion+Sort+%F0%9F%93%8A;Vehicle-Type+Hourly+Billing+%F0%9F%92%B0;13+Modular+Functions+in+Pure+C" alt="Typing animation" />
 </a>
 
 <p>
   <img src="https://img.shields.io/badge/Language-C11-00599C?style=for-the-badge&logo=c&logoColor=white" alt="C" />
   <img src="https://img.shields.io/badge/Design-Modular%20CLI-1f8a70?style=for-the-badge" alt="Modular CLI" />
   <img src="https://img.shields.io/badge/Capacity-10%20Slots-4338ca?style=for-the-badge" alt="10 Slots" />
-  <img src="https://img.shields.io/badge/Functions-12-f59e0b?style=for-the-badge" alt="12 Functions" />
+  <img src="https://img.shields.io/badge/Functions-13-f59e0b?style=for-the-badge" alt="13 Functions" />
 </p>
 <p>
   <img src="https://img.shields.io/badge/University-EVSU-ef4444?style=flat-square" alt="EVSU" />
@@ -35,13 +35,13 @@
 
 > **The problem:** campus parking is tracked manually, with no live view of free slots. Duplicate or wrong entries are easy to make, and hand-calculating fees is slow and error-prone.
 >
-> **Our solution:** a menu-driven console program in C that allocates slots, tracks vehicles, validates every input and generates a slab-based bill automatically.
+> **Our solution:** a menu-driven console program in C that allocates slots, tracks vehicles by type (Car or Motorcycle), validates every input and generates an hourly bill automatically.
 
 <div align="center">
 
-| 🅿️ Parking Slots | 🎛️ Menu Operations | 🧩 Functions | 💵 Fee Slabs | 📄 Source Lines |
+| 🅿️ Parking Slots | 🎛️ Menu Operations | 🧩 Functions | 💵 Vehicle Rates | 📄 Source Lines |
 | :---: | :---: | :---: | :---: | :---: |
-| **10** | **7** | **12** | **3** | **367** |
+| **10** | **7** | **13** | **2** | **418** |
 
 </div>
 
@@ -50,10 +50,10 @@
 | Dimension | Current Implementation | Engineering Purpose |
 | :--- | :--- | :--- |
 | **Lot Capacity** | `#define MAX_SLOTS 10` → `Slot slots[10]` | One macro controls array size and loop bounds consistently |
-| **Slot State** | `slot_no`, `occupied`, `reg_no[20]`, `hours` | Keeps every attribute of a parking bay together in one struct |
+| **Slot State** | `slot_no`, `occupied`, `vehicle_type`, `reg_no[20]`, `hours` | Keeps every attribute of a parking bay together in one struct |
 | **Lookup Strategy** | Linear scan (`findFreeSlot`, `findVehicle`) | Finds the first open bay, or the active vehicle matching a plate |
 | **Input Guardrails** | `scanf` return check + `clearBuffer()` | Stops non-numeric input and leftover `\n` from breaking prompts |
-| **Billing Engine** | `calculateFee(actual_hrs)` | Tiered charges computed from **actual** hours, not planned hours |
+| **Billing Engine** | `calculateFee(actual_hrs, vehicle_type)` | Hourly charges (`Php. 20/hr` Car, `Php. 10/hr` Motorcycle) computed from **actual** hours |
 
 ---
 
@@ -64,7 +64,7 @@
 <td width="50%" valign="top">
 
 ### 🚗 Vehicle Entry
-Finds the first free slot, checks the plate is not already parked, and stores the planned hours.
+Finds the first free slot, selects vehicle type (`1 = Car`, `2 = Motorcycle`), checks the plate is not already parked, and stores the planned hours.
 
 `vehicleEntry()`
 
@@ -72,7 +72,7 @@ Finds the first free slot, checks the plate is not already parked, and stores th
 <td width="50%" valign="top">
 
 ### 🧾 Exit & Billing
-Looks up the vehicle, takes actual hours, prints a slab-based receipt and frees the slot.
+Looks up the vehicle, takes actual hours, prints an hourly rate receipt and frees the slot.
 
 `vehicleExit()`
 
@@ -100,7 +100,7 @@ Every `scanf` is checked, leftover input is flushed, and invalid values are reje
 <td width="50%" valign="top">
 
 ### ✏️ Update Record
-Modifies an existing parked vehicle's registration number (with duplicate check) or planned hours.
+Modifies an existing parked vehicle's registration number (with duplicate check), planned hours, or vehicle type (Car / Motorcycle).
 
 `updateRecord()`
 
@@ -118,7 +118,7 @@ Locates a parked vehicle, asks for confirmation (`y/n`), and frees the slot with
 <td width="50%" valign="top">
 
 ### 📶 Sort Records
-Sorts parking records using **Insertion Sort** by planned hours, registration number (A–Z), or default slot order.
+Sorts parking records using **Insertion Sort** by planned hours, registration number (A–Z), vehicle type (Cars first, then Motorcycles), or default slot order.
 
 `sortRecords()`
 
@@ -196,6 +196,7 @@ classDiagram
     class Slot {
         +int slot_no
         +int occupied
+        +int vehicle_type
         +char reg_no[20]
         +int hours
     }
@@ -400,68 +401,34 @@ journey
 
 ---
 
-## 💰 Billing Slabs & Cost Graph
+## 💰 Vehicle-Type Hourly Billing
 
 ### 🌳 Decision Tree (`calculateFee`)
 
 ```mermaid
 flowchart LR
-    H(["hrs parked"]) --> A{"hrs ≤ 0 ?"}
+    H(["hrs parked, vehicle_type"]) --> A{"hrs ≤ 0 ?"}
     A -- "Yes" --> F0["Php. 0"]
-    A -- "No" --> B{"hrs == 1 ?"}
-    B -- "Yes" --> F1["Php. 10"]
-    B -- "No" --> C{"hrs ≤ 4 ?"}
-    C -- "Yes" --> F2["Php. 60<br/>10 + 50"]
-    C -- "No" --> F3["Php. 60 + (hrs − 4) × 80"]
+    A -- "No" --> B{"vehicle_type ?"}
+    B -- "1 (Car)" --> F1["hrs × Php. 20"]
+    B -- "2 (Motorcycle)" --> F2["hrs × Php. 10"]
+    B -- "Other" --> F3["Php. 0"]
 
     style F0 fill:#6b7280,stroke:#374151,color:#fff
-    style F1 fill:#16a34a,stroke:#14532d,color:#fff
-    style F2 fill:#2563eb,stroke:#1e3a8a,color:#fff
-    style F3 fill:#dc2626,stroke:#7f1d1d,color:#fff
+    style F1 fill:#2563eb,stroke:#1e3a8a,color:#fff
+    style F2 fill:#16a34a,stroke:#14532d,color:#fff
+    style F3 fill:#6b7280,stroke:#374151,color:#fff
 ```
 
 ### 📋 Rate Rules
 
-| Parked Duration | Rule | Formula | Fee |
-| :--- | :--- | :--- | :---: |
-| `hrs <= 0` | Non-positive fallback | `0` | **Php. 0** |
-| `hrs == 1` | Flat first-hour charge | `10` | **Php. 10** |
-| `2 <= hrs <= 4` | Php. 10 (1st hr) + Php. 50 (hours 2–4) | `10 + 50` | **Php. 60** |
-| `hrs > 4` | Php. 60 + Php. 80 per extra hour | `10 + 50 + (hrs - 4) * 80` | **Php. 60 + 80/extra hr** |
+| Vehicle Type | Macro | Hourly Rate | Formula |
+| :--- | :--- | :---: | :--- |
+| **Car** (`1`) | `CAR_RATE` | **Php. 20 / hr** | `hrs * CAR_RATE` |
+| **Motorcycle** (`2`) | `MOTOR_RATE` | **Php. 10 / hr** | `hrs * MOTOR_RATE` |
+| *Invalid / `hrs <= 0`* | — | **Php. 0** | `0` |
 
-> 🧮 **Example:** 6 hrs = 60 + 2 × 80 = **Php. 220**
-
-### 📈 Cost Progression (1 to 10 Hours)
-
-```mermaid
-%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b82f6, #ef4444"}}}}%%
-xychart-beta
-    title "Parking Fee by Actual Hours Parked"
-    x-axis "Actual Hours Parked" [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-    y-axis "Total Fee (Php.)" 0 --> 600
-    bar [10, 60, 60, 60, 140, 220, 300, 380, 460, 540]
-    line [10, 60, 60, 60, 140, 220, 300, 380, 460, 540]
-```
-
-<div align="center">
-
-| Hours | Fee (Php.) | Visual | Slab |
-| :---: | :---: | :--- | :---: |
-| 1 | 10 | `█` | 🟢 Flat |
-| 2 | 60 | `███` | 🔵 Plateau |
-| 3 | 60 | `███` | 🔵 Plateau |
-| 4 | 60 | `███` | 🔵 Plateau |
-| 5 | 140 | `███████` | 🔴 Overstay |
-| 6 | 220 | `███████████` | 🔴 Overstay |
-| 7 | 300 | `███████████████` | 🔴 Overstay |
-| 8 | 380 | `███████████████████` | 🔴 Overstay |
-| 9 | 460 | `███████████████████████` | 🔴 Overstay |
-| 10 | 540 | `███████████████████████████` | 🔴 Overstay |
-
-</div>
-
-- 🔵 **Flat plateau (hours 2–4):** staying 2, 3 or 4 hours all cost the same Php. 60.
-- 🔴 **Steep overstay slope (> 4 hours):** every hour past hour 4 adds Php. 80, which discourages long overstays.
+> 🧮 **Examples:** Car for 3 hrs = `3 × 20` = **Php. 60** · Motorcycle for 3 hrs = `3 × 10` = **Php. 30**
 
 ---
 
