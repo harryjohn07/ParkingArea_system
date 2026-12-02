@@ -7,7 +7,7 @@
 </a>
 
 <p>
-  <img src="https://img.shields.io/badge/Language-C11-00599C?style=for-the-badge&logo=c&logoColor=white" alt="C" />
+  <img src="https://img.shields.io/badge/Language-C-00599C?style=for-the-badge&logo=c&logoColor=white" alt="C" />
   <img src="https://img.shields.io/badge/Design-Modular%20CLI-1f8a70?style=for-the-badge" alt="Modular CLI" />
   <img src="https://img.shields.io/badge/Capacity-10%20Slots-4338ca?style=for-the-badge" alt="10 Slots" />
   <img src="https://img.shields.io/badge/Functions-13-f59e0b?style=for-the-badge" alt="13 Functions" />
