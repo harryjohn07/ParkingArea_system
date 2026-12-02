@@ -2,10 +2,13 @@
 #include <string.h>
 
 #define MAX_SLOTS 10
+#define CAR_RATE 20
+#define MOTOR_RATE 10
 
 typedef struct {
     int slot_no;
     int occupied;
+    int vehicle_type;
     char reg_no[20];
     int hours;
 } Slot;
@@ -16,17 +19,23 @@ void clearBuffer() {
     }
 }
 
-int calculateFee(int hrs) {
+const char* getVehicleTypeName(int type) {
+    if (type == 1) return "Car";
+    if (type == 2) return "Motorcycle";
+    return "Unknown";
+}
+
+int calculateFee(int hrs, int vehicle_type) {
     if (hrs <= 0) {
         return 0;
     }
-    if (hrs == 1) {
-        return 10;
+    if (vehicle_type == 1) {
+        return hrs * CAR_RATE;
     }
-    if (hrs <= 4) {
-        return 10 + 50;
+    if (vehicle_type == 2) {
+        return hrs * MOTOR_RATE;
     }
-    return 10 + 50 + (hrs - 4) * 80;
+    return 0;
 }
 
 void displayStatus(Slot slots[], int size) {
@@ -34,8 +43,11 @@ void displayStatus(Slot slots[], int size) {
     printf("\n--- Campus Parking Status ---\n");
     for (int i = 0; i < size; i++) {
         if (slots[i].occupied) {
-            printf("Slot %2d: OCCUPIED | Vehicle: %-12s | Planned: %d hr(s)\n",
-                   slots[i].slot_no, slots[i].reg_no, slots[i].hours);
+            printf("Slot %2d: OCCUPIED | Type: %-10s | Plate: %-12s | Planned: %d hr(s)\n",
+                   slots[i].slot_no,
+                   getVehicleTypeName(slots[i].vehicle_type),
+                   slots[i].reg_no,
+                   slots[i].hours);
         } else {
             printf("Slot %2d: AVAILABLE\n", slots[i].slot_no);
             free_count++;
@@ -64,7 +76,7 @@ int findFreeSlot(Slot slots[], int size) {
 
 void vehicleEntry(Slot slots[], int size) {
     char reg[20];
-    int hours;
+    int vehicle_type, hours;
 
     int idx = findFreeSlot(slots, size);
     if (idx == -1) {
@@ -72,7 +84,15 @@ void vehicleEntry(Slot slots[], int size) {
         return;
     }
 
-    printf("Enter vehicle registration number: ");
+    printf("Select Vehicle Type (1 = Car [Php.%d/hr], 2 = Motorcycle [Php.%d/hr]): ", CAR_RATE, MOTOR_RATE);
+    if (scanf("%d", &vehicle_type) != 1 || (vehicle_type != 1 && vehicle_type != 2)) {
+        clearBuffer();
+        printf("Invalid vehicle type! Choose 1 for Car or 2 for Motorcycle.\n");
+        return;
+    }
+    clearBuffer();
+
+    printf("Enter vehicle registration/plate number: ");
     if (scanf(" %19[^\n]", reg) != 1) {
         clearBuffer();
         printf("Invalid vehicle number!\n");
@@ -94,21 +114,26 @@ void vehicleEntry(Slot slots[], int size) {
     clearBuffer();
 
     slots[idx].occupied = 1;
+    slots[idx].vehicle_type = vehicle_type;
     strcpy(slots[idx].reg_no, reg);
     slots[idx].hours = hours;
-    printf("Success: Vehicle '%s' assigned to Slot %d.\n", reg, slots[idx].slot_no);
+    printf("Success: %s '%s' assigned to Slot %d.\n",
+           getVehicleTypeName(vehicle_type), reg, slots[idx].slot_no);
 }
 
-void printBill(int slot_no, const char reg[], int planned_hrs, int actual_hrs) {
-    int total = calculateFee(actual_hrs);
+void printBill(int slot_no, int vehicle_type, const char reg[], int planned_hrs, int actual_hrs) {
+    int total = calculateFee(actual_hrs, vehicle_type);
+    int rate = (vehicle_type == 1) ? CAR_RATE : MOTOR_RATE;
+
     printf("\n========================================\n");
     printf("       CAMPUS PARKING BILL RECEIPT      \n");
     printf("========================================\n");
     printf("Slot Number      : %d\n", slot_no);
-    printf("Vehicle Number   : %s\n", reg);
+    printf("Vehicle Type     : %s\n", getVehicleTypeName(vehicle_type));
+    printf("Plate Number     : %s\n", reg);
     printf("Planned Hours    : %d hr(s)\n", planned_hrs);
     printf("Actual Hours     : %d hr(s)\n", actual_hrs);
-    printf("Slab Rates       : 1st hr Php.10 | Next 3 hrs Php.50 | >4 hrs Php.80/hr\n");
+    printf("Hourly Rate      : Php. %d / hr\n", rate);
     printf("----------------------------------------\n");
     printf("Total Payable    : Php. %d\n", total);
     printf("========================================\n");
@@ -118,7 +143,7 @@ void vehicleExit(Slot slots[], int size) {
     char reg[20];
     int actual_hours;
 
-    printf("Enter vehicle registration number for exit: ");
+    printf("Enter vehicle registration/plate number for exit: ");
     if (scanf(" %19[^\n]", reg) != 1) {
         clearBuffer();
         printf("Invalid vehicle number!\n");
@@ -140,9 +165,10 @@ void vehicleExit(Slot slots[], int size) {
     }
     clearBuffer();
 
-    printBill(slots[idx].slot_no, slots[idx].reg_no, slots[idx].hours, actual_hours);
+    printBill(slots[idx].slot_no, slots[idx].vehicle_type, slots[idx].reg_no, slots[idx].hours, actual_hours);
 
     slots[idx].occupied = 0;
+    slots[idx].vehicle_type = 0;
     slots[idx].reg_no[0] = '\0';
     slots[idx].hours = 0;
 }
@@ -150,9 +176,9 @@ void vehicleExit(Slot slots[], int size) {
 void updateRecord(Slot slots[], int size) {
     char reg[20];
     char new_reg[20];
-    int sub_choice, new_hours;
+    int sub_choice, new_hours, new_type;
 
-    printf("Enter vehicle registration number to update: ");
+    printf("Enter vehicle registration/plate number to update: ");
     if (scanf(" %19[^\n]", reg) != 1) {
         clearBuffer();
         printf("Invalid vehicle number!\n");
@@ -166,10 +192,12 @@ void updateRecord(Slot slots[], int size) {
         return;
     }
 
-    printf("\nUpdating Slot %d (Vehicle: %s | Planned: %d hr(s))\n",
-           slots[idx].slot_no, slots[idx].reg_no, slots[idx].hours);
-    printf("1. Update Registration Number\n");
+    printf("\nUpdating Slot %d (Type: %s | Plate: %s | Planned: %d hr(s))\n",
+           slots[idx].slot_no, getVehicleTypeName(slots[idx].vehicle_type),
+           slots[idx].reg_no, slots[idx].hours);
+    printf("1. Update Registration/Plate Number\n");
     printf("2. Update Planned Parking Hours\n");
+    printf("3. Update Vehicle Type (Car / Motorcycle)\n");
     printf("Select field to update: ");
 
     if (scanf("%d", &sub_choice) != 1) {
@@ -180,7 +208,7 @@ void updateRecord(Slot slots[], int size) {
     clearBuffer();
 
     if (sub_choice == 1) {
-        printf("Enter new vehicle registration number: ");
+        printf("Enter new vehicle registration/plate number: ");
         if (scanf(" %19[^\n]", new_reg) != 1) {
             clearBuffer();
             printf("Invalid vehicle number! Update cancelled.\n");
@@ -194,7 +222,7 @@ void updateRecord(Slot slots[], int size) {
         }
 
         strcpy(slots[idx].reg_no, new_reg);
-        printf("Success: Registration number updated to '%s'.\n", slots[idx].reg_no);
+        printf("Success: Plate number updated to '%s'.\n", slots[idx].reg_no);
 
     } else if (sub_choice == 2) {
         printf("Enter new expected parking duration (1-24 hrs): ");
@@ -208,6 +236,18 @@ void updateRecord(Slot slots[], int size) {
         slots[idx].hours = new_hours;
         printf("Success: Planned duration updated to %d hr(s).\n", slots[idx].hours);
 
+    } else if (sub_choice == 3) {
+        printf("Select new Vehicle Type (1 = Car, 2 = Motorcycle): ");
+        if (scanf("%d", &new_type) != 1 || (new_type != 1 && new_type != 2)) {
+            clearBuffer();
+            printf("Invalid vehicle type! Update cancelled.\n");
+            return;
+        }
+        clearBuffer();
+
+        slots[idx].vehicle_type = new_type;
+        printf("Success: Vehicle type updated to %s.\n", getVehicleTypeName(slots[idx].vehicle_type));
+
     } else {
         printf("Invalid option! Update cancelled.\n");
     }
@@ -217,7 +257,7 @@ void deleteRecord(Slot slots[], int size) {
     char reg[20];
     char confirm;
 
-    printf("Enter vehicle registration number to delete: ");
+    printf("Enter vehicle registration/plate number to delete: ");
     if (scanf(" %19[^\n]", reg) != 1) {
         clearBuffer();
         printf("Invalid vehicle number!\n");
@@ -231,8 +271,9 @@ void deleteRecord(Slot slots[], int size) {
         return;
     }
 
-    printf("\nRecord Found -> Slot %d | Vehicle: %s | Planned: %d hr(s)\n",
-           slots[idx].slot_no, slots[idx].reg_no, slots[idx].hours);
+    printf("\nRecord Found -> Slot %d | Type: %s | Plate: %s | Planned: %d hr(s)\n",
+           slots[idx].slot_no, getVehicleTypeName(slots[idx].vehicle_type),
+           slots[idx].reg_no, slots[idx].hours);
     printf("Are you sure you want to delete this record? (y/n): ");
 
     if (scanf(" %c", &confirm) != 1) {
@@ -244,6 +285,7 @@ void deleteRecord(Slot slots[], int size) {
 
     if (confirm == 'y' || confirm == 'Y') {
         slots[idx].occupied = 0;
+        slots[idx].vehicle_type = 0;
         slots[idx].reg_no[0] = '\0';
         slots[idx].hours = 0;
         printf("Success: Record deleted and Slot %d is now AVAILABLE.\n", slots[idx].slot_no);
@@ -258,10 +300,11 @@ void sortRecords(Slot slots[], int size) {
     printf("\n--- Sort Parking Records (Insertion Sort) ---\n");
     printf("1. Sort by Planned Hours (Shortest to Longest)\n");
     printf("2. Sort by Registration Number (A-Z)\n");
-    printf("3. Restore Default Slot Order (1 to %d)\n", size);
+    printf("3. Sort by Vehicle Type (Cars first, then Motorcycles)\n");
+    printf("4. Restore Default Slot Order (1 to %d)\n", size);
     printf("Select sorting option: ");
 
-    if (scanf("%d", &sort_choice) != 1 || sort_choice < 1 || sort_choice > 3) {
+    if (scanf("%d", &sort_choice) != 1 || sort_choice < 1 || sort_choice > 4) {
         clearBuffer();
         printf("Invalid sorting choice!\n");
         return;
@@ -288,6 +331,12 @@ void sortRecords(Slot slots[], int size) {
                     should_shift = 1;
                 }
             } else if (sort_choice == 3) {
+                if (!slots[j].occupied && key.occupied) {
+                    should_shift = 1;
+                } else if (slots[j].occupied && key.occupied && slots[j].vehicle_type > key.vehicle_type) {
+                    should_shift = 1;
+                }
+            } else if (sort_choice == 4) {
                 if (slots[j].slot_no > key.slot_no) {
                     should_shift = 1;
                 }
@@ -314,12 +363,14 @@ int main() {
     for (int i = 0; i < MAX_SLOTS; i++) {
         slots[i].slot_no = i + 1;
         slots[i].occupied = 0;
+        slots[i].vehicle_type = 0;
         slots[i].reg_no[0] = '\0';
         slots[i].hours = 0;
     }
 
-do {
+    do {
         printf("\n=== Smart Campus Parking System ===\n");
+        printf("Rates: Car = Php.%d/hr | Motorcycle = Php.%d/hr\n", CAR_RATE, MOTOR_RATE);
         printf("1. Vehicle Entry (Create)\n");
         printf("2. View Parking Status (Read)\n");
         printf("3. Update Vehicle Record (Update)\n");
